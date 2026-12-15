@@ -1,7 +1,8 @@
 # -------- Base --------
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONDONTWRITEBYCODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PIP_NO_CACHE_DIR=1
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
@@ -39,23 +40,31 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 
 # -------- Node.js (LTS) --------
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
  && apt-get install -y nodejs \
- && npm install -g npm@latest
+ && node --version \
+ && npm --version
 
 # -------- Python tooling --------
 RUN pip install --upgrade pip setuptools wheel \
- && pip install \
-    playwright \
-    ipython \
-    poetry \
-    pipx
+ && pip install poetry pipx ipython
+
+ # -------- Project --------
+WORKDIR /workspace
+
+COPY pyproject.toml ./
+
+# Poetry uses Docker's Python directly
+RUN poetry config virtualenvs.create false \
+ && poetry lock \
+ && poetry install --no-root
 
 # -------- Playwright browsers --------
-RUN playwright install chromium firefox
+RUN python -m playwright install --with-deps chromium firefox
 
 # -------- OpenCode --------
-RUN npm install -g opencode-ai
+RUN npm install -g opencode-ai \
+ && opencode --version
 
 # -------- Non-root user --------
 ARG USERNAME=dev

@@ -2,6 +2,21 @@
 
 set -e
 
+# Poetry dependencies
+# echo "Checking Poetry dependencies..."
+
+# if [ ! -f poetry.lock ]; then
+#     echo "poetry.lock does not exist. Generating..."
+#     poetry lock
+# else
+#     echo "poetry.lock already exists."
+# fi
+
+# echo "Installing dependencies..."
+# poetry install --no-root
+
+# echo "Dependencies installed successfully."
+
 # Opencode config
 if [ ! -d "$HOME/.config/opencode" ]; then
     echo "▶ Creating ...$HOME/.config/opencode"
@@ -39,8 +54,8 @@ else
   echo "⚠ pre-commit not installed, skipping"
 fi
 
-echo "▶ Installing Python project dependencies from pyproject.toml..."
-pip install --upgrade pip
-pip install -e .
+# echo "▶ Installing Python project dependencies from pyproject.toml..."
+# pip install --upgrade pip
+# pip install -e .
 
 echo "✔ postCreateCommand finished"

@@ -1,19 +1,28 @@
 [project]
-name = "Playwright-tutorial"
+name = "playwright-tutorial"
 version = "0.1.0"
 description = "Curso de Playwright configurado para entorno aislado con OpenCode"
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = [
-    "playwright>=1.49.0",
-    "pytest>=8.0.0",
-    "pytest-playwright>=0.5.0",
-    "pytest-asyncio>=0.23.0",
-]
+requires-python = ">=3.12,<3.16"
 
 [tool.poetry]
 # Si decides usar Poetry como gestor (que ya instalaste en el Dockerfile)
-packages = [{include = "src"}]
+# packages = [{include = "src"}] No necesario si no se instala como paquete
+name = "playwright-tutorial"
+version = "0.1.0"
+description = "Curso de Playwright configurado para entorno aislado con OpenCode"
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = ">=3.12,<3.16"
+playwright = ">=1.49,<2"
+pytest = ">=8,<10"
+pytest-playwright = ">=0.5,<1"
+pytest-asyncio = ">=0.23,<2"
+
+[tool.poetry.group.dev.dependencies]
+ipython = "^9.0"
+pre-commit = "^4.0"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -22,12 +31,6 @@ python_files = "test_*.py"
 addopts = "--browser chromium --browser firefox --base-url http://localhost:8000"
 asyncio_mode = "auto"
 
-ignore = []
-
-[tool.playwright]
-# Configuración específica para el plugin de VS Code dentro de Docker
-browser_path = "/ms-playwright"
-
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["poetry-core>=2.0.0"]
+build-backend = "poetry.core.masonry.api"
