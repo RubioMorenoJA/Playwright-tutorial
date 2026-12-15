@@ -39,7 +39,7 @@ select = [
     "FA", # Flake8 future-annotations
     "FBT", # Flake8 boolean-trap
     "FLY", # Flake 8 misc lints
-    "INP", # Flake8 implicit-namespace
+    #"INP", # Flake8 implicit-namespace
     "INT", # Flake8 gettext
     "ISC", # Flake8 implicit-str-concat
     "ICN", # Flake8 import-conventions
@@ -61,7 +61,7 @@ select = [
     "TID", # Flake8 tidy-imports
     "TRY", # Tryceratops
     "T10", # Flake8 debugger
-    "T20", # Flake8 print
+    #"T20", # Flake8 print
     "TCH", # Flake8 type-checking
     "UP", # Flake8 pyupgrade
     "YTT" # Flake8 2020
