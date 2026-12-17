@@ -78,6 +78,7 @@ ignore = [
     "S307", # suspicious-eval-usage
     "S602", # subprocess-popen-with-shell-equals-true
     "I001", # Import block is un-sorted or un-formatted
+    "TD003", # missing-todo-link
     "D103", # Missing docstring in public function
 ]
 fixable = ["E", "F", "S", "W", "COM", "PIE", "PLC", "PLR", "RUF", "SIM"]
