@@ -14,31 +14,32 @@ def main() -> None:
     with sync_playwright() as playwright:
 
         browser = playwright.chromium.launch(headless=False)
+        contexts = []
 
-        context_1 = browser.new_context()
-        context_2 = browser.new_context()
-        context_3 = browser.new_context()
+        try:
 
-        context_1_github = context_1.new_page()
-        context_1_ruff = context_1.new_page()
+            contexts = [browser.new_context() for _ in range(3)]
+            context_1_github = contexts[0].new_page()
+            context_1_ruff = contexts[0].new_page()
 
-        context_2_github = context_2.new_page()
+            context_2_github = contexts[1].new_page()
 
-        context_3_ruff = context_3.new_page()
+            context_3_ruff = contexts[2].new_page()
 
-        context_1_github.goto(GITHUB)
-        context_1_ruff.goto(RUFF)
-        context_2_github.goto(GITHUB)
-        context_3_ruff.goto(RUFF)
+            context_1_github.goto(GITHUB)
+            context_1_ruff.goto(RUFF)
+            context_2_github.goto(GITHUB)
+            context_3_ruff.goto(RUFF)
 
-        print("Contexts: ", len(browser.contexts))
-        print("Pages: ", len(context_1.pages) + len(context_2.pages) + len(context_3.pages))
+            print("Contexts: ", len(contexts))
+            print("Pages: ", sum(len(context.pages) for context in contexts))
 
-        context_1.close()
-        context_2.close()
-        context_3.close()
+        finally:
 
-        browser.close()
+            for context in contexts:
+                context.close()
+
+            browser.close()
 
 
 if __name__ == "__main__":
