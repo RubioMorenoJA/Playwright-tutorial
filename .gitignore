@@ -13,3 +13,9 @@ Playwright_tutorial.egg-info/
 # Editor
 .vscode/
 opencode.json
+
+# logs and images
+*.log
+*.png
+*.jpeg
+*.jpg

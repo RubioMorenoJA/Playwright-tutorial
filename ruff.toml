@@ -68,6 +68,7 @@ select = [
 ]
 ignore = [
     "B024", # abstract-base-class-without-abstract-method
+    "BLE001", # catch-exception-or-base-exception
     "D203", # no-blank-after-docstring
     "D213", # multi-line-docstring-closing-quotes
     "ICN001", # unconventional-import-alias
@@ -75,9 +76,12 @@ ignore = [
     "RET503", # implicit-return
     "RUF001", # ambiguous-unicode-character-string
     "RUF012", # mutable-class-default
+    "S101", # assert
+    "S105", # Possible hardcoded password
     "S307", # suspicious-eval-usage
     "S602", # subprocess-popen-with-shell-equals-true
     "I001", # Import block is un-sorted or un-formatted
+    "TD003", # missing-todo-link
     "D103", # Missing docstring in public function
 ]
 fixable = ["E", "F", "S", "W", "COM", "PIE", "PLC", "PLR", "RUF", "SIM"]
