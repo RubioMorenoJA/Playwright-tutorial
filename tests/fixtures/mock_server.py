@@ -10,7 +10,6 @@ import threading
 
 
 IP = "127.0.0.1"
-PORT = 8080
 PATH = "/api/user"
 
 
@@ -19,6 +18,12 @@ class MockHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         """Method to simulate get request/response."""
+        self.server.requests_log.append({
+            "method": "POST",
+            "path": self.path,
+            "headers": dict(self.headers),
+        })
+
         if self.path == PATH:
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "application/json")
@@ -63,28 +68,32 @@ class MockHandler(BaseHTTPRequestHandler):
 @pytest.fixture
 def mock_server():
     """Method to mock server requests/responses."""
-    server = HTTPServer((IP, PORT), MockHandler)
+    server = HTTPServer((IP, 0), MockHandler)
     server.requests_log = []
+    port = server.server_address[1]
 
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
 
-    yield f"http://{IP}:{PORT}", server.requests_log
+    yield f"http://{IP}:{port}", server.requests_log
 
     server.shutdown()
     server.server_close()
 
 
 @pytest.fixture
-def api_request(playwright: Playwright) -> Generator[APIRequestContext, None, None]:
+def api_request(playwright: Playwright, mock_server: tuple[str, list]) -> Generator[APIRequestContext, None, None]:
     """Method to create a new request context to perform requests to mock server.
 
     Args:
         playwright(Playwright): object to get the new context.
+        mock_server(tuple): data from initialized mock server.
     Returns: an APIRequestContext generator.
     """
+    base_url, requests_log = mock_server
+    print(list(requests_log))
     request = playwright.request.new_context(
-        base_url=f"http://{IP}:{PORT}",
+        base_url=base_url,
         extra_http_headers={
             "Accept": "application/json",
         },
