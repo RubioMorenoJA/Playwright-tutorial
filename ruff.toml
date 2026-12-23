@@ -82,9 +82,10 @@ ignore = [
     "S602", # subprocess-popen-with-shell-equals-true
     "I001", # Import block is un-sorted or un-formatted
     "TD003", # missing-todo-link
+    "TRY003", # raise-exception-with-message: Avoid specifying long messages outside the exception class
     "D103", # Missing docstring in public function
 ]
-fixable = ["E", "F", "S", "W", "COM", "PIE", "PLC", "PLR", "RUF", "SIM"]
+fixable = ["D", "E", "F", "S", "W", "COM", "PIE", "PLC", "PLR", "RUF", "SIM"]
 unfixable = []
 
 [lint.pylint]
@@ -102,3 +103,6 @@ ignore-fully-untyped = true
 
 [lint.flake8-builtins]
 builtins-ignorelist = ["list", "input", "type", "id", "hash", "filter", "next"]
+
+[lint.pydocstyle]
+convention = "google"

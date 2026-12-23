@@ -23,6 +23,7 @@ pytest-asyncio = ">=0.23,<2"
 [tool.poetry.group.dev.dependencies]
 ipython = "^9.0"
 pre-commit = "^4.0"
+ruff = ">=0.9"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -30,6 +31,15 @@ python_files = "test_*.py"
 # Configuración por defecto para ver el navegador si lo necesitas (vía xvfb en Docker)
 addopts = "--browser chromium --browser firefox --base-url http://localhost:8000"
 asyncio_mode = "auto"
+
+[tool.ruff.lint]
+select = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+docstring-code-format = true
 
 [build-system]
 requires = ["poetry-core>=2.0.0"]

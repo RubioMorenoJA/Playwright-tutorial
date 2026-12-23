@@ -57,5 +57,7 @@ fi
 # echo "▶ Installing Python project dependencies from pyproject.toml..."
 # pip install --upgrade pip
 # pip install -e .
+git config --global user.name "${GIT_AUTHOR_NAME}"
+git config --global user.email "${GIT_AUTHOR_EMAIL}"
 
 echo "✔ postCreateCommand finished"
