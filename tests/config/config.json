@@ -1,0 +1,12 @@
+{
+  "base_url": "https://the-internet.herokuapp.com",
+  "login_url": "/login",
+  "ok_user": {
+    "username": "tomsmith",
+    "password": "SuperSecretPassword!"
+  },
+  "wrong_user": {
+    "username": "wrong_user",
+    "password": "wrong_pass"
+  }
+}
