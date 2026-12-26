@@ -15,6 +15,7 @@ Playwright_tutorial.egg-info/
 opencode.json
 
 # logs and images
+logs/
 *.log
 *.png
 *.jpeg
