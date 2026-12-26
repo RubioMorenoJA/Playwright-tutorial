@@ -11,3 +11,12 @@
    - Ahorra tiempo y recursos y las pruebas pueden llegar a ser más exhaustivas al probar todo y no solo a lo que está conectado la UX. También permite preparar escenarios que serían complicados o costosos de generar desde la interfaz.
 5. ¿Qué significa combinar pruebas API y E2E en un mismo framework?
    - Significa un testeo mas exhaustivo y fiable, al comprobar frontend, backend e integración entre ambos.
+6. ¿Qué diferencia existe entre `page.route()` y `browser_context.route()`?
+   - `page.route()` intercepta las peticiones realizadas por una página concreta. `browser_context.route()` intercepta las peticiones de todas las páginas pertenecientes a ese contexto.
+   Esto incluye las distintas pestañas que compartan el contexto. Es útil cuando queremos aplicar una política de interceptación común a toda una sesión, sin registrar handlers individualmente en cada página.
+7. ¿Qué ventajas tiene interceptar a nivel de contexto?
+   - Centralizar la lógica de interceptación.
+   - Aplicarla a múltiples páginas.
+   - Evitar duplicar handlers.
+   - Controlar el tráfico de una sesión completa.
+   - Preparar escenarios comunes de autenticación o mocking.
