@@ -20,3 +20,96 @@
    - Evitar duplicar handlers.
    - Controlar el tráfico de una sesión completa.
    - Preparar escenarios comunes de autenticación o mocking.
+8. ¿Qué diferencia hay entre cookies y `localStorage`?
+   - Las cookies se asocian a dominios, rutas y políticas de seguridad.
+   - Se envían automáticamente en las peticiones HTTP cuando cumplen sus reglas de ámbito.
+   - Pueden tener atributos como `HttpOnly`, `Secure` y `SameSite`.
+   - `localStorage` almacena pares clave-valor accesibles mediante JavaScript.
+   - Está aislado por origen (protocolo, dominio y puerto) y por contexto del navegador.
+   - Las páginas del mismo origen dentro de un contexto pueden compartirlo.
+   - Dos `BrowserContext` independientes no comparten automáticamente sus cookies ni su `localStorage`.
+   - `HttpOnly` impide que JavaScript acceda directamente a una cookie.
+   - `localStorage` no se envía automáticamente al servidor.
+   - La aplicación normalmente debe leerlo y añadir su contenido a las peticiones, por ejemplo, como un token Bearer.
+   - Las cookies suelen utilizarse para sesiones gestionadas por servidor.
+   - `localStorage` puede utilizarse para persistir información del lado del cliente.
+   - Ambos mecanismos pueden contener información sensible.
+   - Ninguno debe considerarse seguro simplemente por el lugar donde se almacena.
+   - La estrategia de testing depende de cómo la aplicación implemente su autenticación.
+9. ¿Qué información conserva `storage_state`?
+   No conserva todo el estado del `BrowserContext`. Conserva principalmente:
+   - Cookies del contexto.
+   - Datos de `localStorage` de los orígenes correspondientes.
+   - Opcionalmente, datos de IndexedDB si se solicita expresamente mediante `indexed_db=True`.
+   No conserva automáticamente:
+   - `sessionStorage`.
+   - Pestañas abiertas.
+   - DOM de las páginas.
+   - Variables JavaScript en memoria.
+   - Historial de navegación.
+   - Estado completo de ejecución de la aplicación.
+   Por tanto, es una representación del estado de almacenamiento necesario para restaurar parte de una sesión, no una copia completa del navegador.
+10. ¿Por qué `sessionStorage` no se conserva automáticamente?\
+   `sessionStorage` no está asociado al `BrowserContext` como unidad de almacenamiento compartida: está asociado al origen y al contexto de navegación de nivel superior, normalmente una pestaña.\
+   Dos pestañas del mismo origen tienen almacenes `sessionStorage` separados. Además, `storage_state` no lo incluye de forma nativa. Si la aplicación depende de él para autenticarse, debemos implementar una estrategia específica para guardar y restaurar esos valores, por ejemplo, mediante código JavaScript controlado.
+11. Diferencia entre `page.request` y `playwright.request.new_context()`()\
+   `page.request` utiliza el APIRequestContext asociado al `BrowserContext` de la página. Por eso comparte el almacenamiento de cookies con ese contexto: si una petición API recibe una cookie válida, puede quedar disponible para las siguientes peticiones del navegador.\
+   En cambio, `playwright.request.new_context()`() crea un contexto API independiente, con su propio almacenamiento de cookies. No comparte automáticamente la sesión del navegador.\
+   Ambos realizan peticiones HTTP directamente, sin ejecutar la interfaz de usuario ni simular clics. La diferencia principal está en el aislamiento y en la gestión del estado.\
+   Utilizaría `page.request` cuando necesite preparar o consultar datos manteniendo la sesión del navegador, por ejemplo, autenticar al usuario antes de acceder al dashboard. Utilizaría `playwright.request.new_context()`() cuando quiera probar una API de manera independiente, con credenciales o cookies propias.\
+   También es importante cerrar los contextos API independientes mediante `dispose()` para liberar sus recursos.
+12. ¿Qué riesgos de seguridad implica guardar estados de autenticación?
+    - Que las claves puedan ser robadas y reutilizadas.
+    - Robo de cookies de sesión.
+    - Robo de tokens de acceso.
+    - Suplantación de identidad mediante reutilización de sesiones.
+    - Acceso a cuentas con privilegios elevados.
+    - Exposición de datos personales o empresariales.
+    - Filtración accidental en Git.
+    - Publicación involuntaria en logs o artefactos CI/CD.
+    - Uso de estados caducados o revocados.
+    - Compartición de sesiones entre entornos o usuarios.
+    - Acceso no autorizado si los ficheros tienen permisos demasiado amplios.
+    
+    Un fichero de `storage_state` debe tratarse como una credencial. Debe estar excluido del repositorio, protegido en el sistema de archivos y gestionado cuidadosamente en CI/CD.
+13. ¿Qué es `storage_state` y cuándo lo utilizarías?\
+Es una representación serializada de parte del estado de almacenamiento de un `BrowserContext`, principalmente cookies y `localStorage`, con posibilidad de incluir IndexedDB. Lo utilizaría para guardar una sesión autenticada y reutilizarla en nuevos contextos, evitando repetir el login en cada test. Es especialmente útil en suites E2E grandes, donde el objetivo de muchos tests no es comprobar la autenticación, sino otras funcionalidades protegidas. No representa una copia completa del navegador y no conserva automáticamente `sessionStorage`.
+14. ¿Cómo compartirías una sesión autenticada entre tests?\
+Realizaría la autenticación una vez, guardaría el estado mediante `storage_state` y crearía un nuevo `BrowserContext` por test utilizando ese fichero. De este modo, los tests parten de una sesión autenticada, pero mantienen aislamiento en sus cookies y almacenamiento mutable. También controlaría la caducidad del estado y regeneraría la sesión cuando fuese necesario. No compartiría directamente una única instancia de `BrowserContext` entre todos los tests.
+15. ¿Por qué no compartir un único `BrowserContext`?\
+Porque todos los tests compartirían cookies, almacenamiento y configuración de sesión. Una modificación realizada por un test podría afectar a otro, generando falsos positivos, falsos negativos y dependencia del orden de ejecución. También dificultaría probar diferentes usuarios y roles simultáneamente. En una suite paralela, el aislamiento es especialmente importante. Es preferible reutilizar el estado de autenticación y crear contextos independientes por test.
+16. ¿Cómo probarías permisos sin repetir el login?\
+Crearía estados de autenticación separados para cada rol, por ejemplo, admin, user y readonly. Después crearía un `BrowserContext` independiente utilizando el estado correspondiente a cada usuario. Así podría probar los permisos de cada perfil sin repetir el flujo de login. Mantendría también tests específicos que verificasen el proceso de autenticación y la correcta asignación de roles.
+17. Diferencia entre autenticación y autorización\
+La autenticación verifica quién es el usuario, normalmente mediante credenciales, certificados, tokens o mecanismos equivalentes. La autorización determina qué acciones puede realizar ese usuario una vez identificado. Por ejemplo, un usuario puede autenticarse correctamente y acceder a la aplicación, pero no tener permisos para eliminar clientes. La autenticación responde a «¿quién eres?» y la autorización a «¿qué puedes hacer?».
+### Ejercicios de debug
+#### Ejercicio 1
+```python
+@pytest.fixture(scope="session")
+def authenticated_context(browser):
+    context = browser.new_context()
+
+    page = context.new_page()
+    page.goto("https://example.com/login")
+
+    # Login...
+
+    yield context
+
+    context.close()
+```
+Estos son los principales riesgos:
+1. Sesión compartida: todos los tests que utilicen la fixture reciben el mismo contexto y comparten cookies y almacenamiento.
+2. Contaminación entre tests: un test puede cerrar sesión y afectar a los siguientes.
+3. Cambios de usuario: no permite aislar fácilmente sesiones de distintos roles.
+4. Datos de navegación compartidos: las páginas y el almacenamiento pertenecen al mismo contexto.
+5. Paralelización: los workers pueden tener ciclos de vida distintos y no deben depender de una misma sesión mutable.
+6. Falta de aislamiento: los tests dejan de partir de condiciones equivalentes.
+7. Dependencia de la primera autenticación: si falla el login inicial, todos los tests dependientes de la fixture pueden fallar.
+8. Caducidad de sesión: una sesión que expira durante la suite puede provocar fallos en cadena.
+9. Estado mutable: cookies, `localStorage` y otros datos pueden cambiar durante la ejecución.
+10. Configuración de permisos: un cambio de permisos puede afectar a otros tests que reutilicen el mismo contexto.
+11. Falta de validación: no comprueba que el login haya tenido éxito.
+12. Limpieza insuficiente ante errores: el `yield` gestiona el teardown normal, pero hay que diseñar cuidadosamente la inicialización y los fallos durante el setup.
+
+Y una precisión importante: el parámetro `browser` sí debería tiparse como `Browser`, pero eso no es lo que provoca los problemas funcionales anteriores.
