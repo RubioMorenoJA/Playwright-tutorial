@@ -75,14 +75,14 @@ def setup_logging(logs_dir: Path, level: str = "INFO") -> logging.Logger:
     return logger
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="session", autouse=True)
 def framework_logger() -> logging.Logger:
     """Configure and return logger for framework.
 
     Returns: framework logger.
     """
     root_dir = Path(__file__).resolve().parents[2]
-    level = os.getenv("LOG_LEVEL", "INFO")
+    level = os.getenv("LOG_LEVEL", "DEBUG")
     return setup_logging(root_dir / "logs", level=level)
 
 

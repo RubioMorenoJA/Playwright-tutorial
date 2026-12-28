@@ -1,6 +1,6 @@
 ## Teoría del bloque 4
-### 4.1: APIRequestContext y peticiones HTTP
-### Preguntas
+### APIRequestContext y peticiones HTTP
+#### Preguntas
 1. ¿Qué es APIRequestContext?
    - `APIRequestContext` es una abstracción de Playwright para realizar peticiones HTTP directamente. Permite ejecutar métodos como GET, POST, PUT, PATCH y DELETE, enviar headers, parámetros y cuerpos de petición, y analizar las respuestas recibidas. Puede crearse de forma independiente o utilizarse mediante `page.request`, asociado al contexto del navegador.
 2. API testing frente a E2E
@@ -82,8 +82,8 @@ Porque todos los tests compartirían cookies, almacenamiento y configuración de
 Crearía estados de autenticación separados para cada rol, por ejemplo, admin, user y readonly. Después crearía un `BrowserContext` independiente utilizando el estado correspondiente a cada usuario. Así podría probar los permisos de cada perfil sin repetir el flujo de login. Mantendría también tests específicos que verificasen el proceso de autenticación y la correcta asignación de roles.
 17. Diferencia entre autenticación y autorización\
 La autenticación verifica quién es el usuario, normalmente mediante credenciales, certificados, tokens o mecanismos equivalentes. La autorización determina qué acciones puede realizar ese usuario una vez identificado. Por ejemplo, un usuario puede autenticarse correctamente y acceder a la aplicación, pero no tener permisos para eliminar clientes. La autenticación responde a «¿quién eres?» y la autorización a «¿qué puedes hacer?».
-### Ejercicios de debug
-#### Ejercicio 1
+#### Ejercicios de debug
+##### Ejercicio 1
 ```python
 @pytest.fixture(scope="session")
 def authenticated_context(browser):
@@ -113,3 +113,92 @@ Estos son los principales riesgos:
 12. Limpieza insuficiente ante errores: el `yield` gestiona el teardown normal, pero hay que diseñar cuidadosamente la inicialización y los fallos durante el setup.
 
 Y una precisión importante: el parámetro `browser` sí debería tiparse como `Browser`, pero eso no es lo que provoca los problemas funcionales anteriores.
+
+### Eventos de red
+Playwright permite escuchar diferentes eventos relacionados con la actividad de red de una página.\
+Los principales son:
+| Evento	         | Cuándo se ejecuta|
+|-----------------|------------------|
+| `request`	      | Cuando se inicia una petición.|
+| `response`	      | Cuando se reciben los headers de una respuesta.|
+| `requestfinished`	| Cuando la petición termina correctamente.|
+| `requestfailed`	| Cuando la petición falla.|
+
+**Ejemplo**:
+```python
+from playwright.sync_api import Page
+
+
+def test_network_events(page: Page) -> None:
+    page.on(
+        "request",
+        lambda request: print(
+            "REQUEST:", request.method, request.url
+        ),
+    )
+
+    page.on(
+        "response",
+        lambda response: print(
+            "RESPONSE:", response.status, response.url
+        ),
+    )
+
+    page.on(
+        "requestfailed",
+        lambda request: print(
+            "FAILED:", request.url, request.failure
+        ),
+    )
+
+    page.goto("https://the-internet.herokuapp.com/")
+```
+Información contenida
+
+| `request` | `response` |
+|-----------|------------|
+| `method`  | `status`   |
+| `url`  | `status_text`   |
+| `headers`  | `url`   |
+| `post_data`  | `headers`   |
+| `resource_type`  | `ok`   |
+| `is_navigation_request()`  | `request`   |
+
+Para comprobar `requests` o `responses`concretas podemos utilizar `expect_request()` y `expect_response()` y como buenas prácticas mejor utilizarlos como un contexto con `with`:
+```python
+with page.expect_response("**/api/users") as response_info:
+    page.get_by_role("button", name="Search").click()
+
+response = response_info.value
+
+assert response.status == 200
+```
+De esta forma:
+1. Playwright registra la espera de la respuesta.
+2. Ejecuta la acción dentro del bloque.
+3. Espera a que aparezca una respuesta que coincida con el patrón.
+4. Guarda el objeto Response.
+5. Podemos inspeccionarlo después del bloque.
+
+|Necesidad|Herramienta|
+|---------|-----------|
+|Comprobar que se envía una petición|`expect_request()`|
+|Comprobar que llega una respuesta|`expect_response()`|
+|Inspeccionar todas la peticiones|Evento `request`|
+|Inspeccionar todas la respuestas|Evento `response`|
+|Inspeccionar respuestas con exito|Evento `requestfinished`|
+|Inspeccionar fallos de red|Evento `requestfailed`|
+
+También tenemos herramientas para sincronizar la carga de la pagina:
+- `wait_for_load_state()`: espera a que el navegador alcance un estado concreto de carga del documento o de la red:
+   - `"load"` (por defecto): espera a que se carguen el HTML, CSS, imágenes y recursos principales.
+   - `"domcontentloaded"`: espera solo a que el HTML inicial esté listo (sin esperar imágenes ni scripts externos).
+   - `"networkidle"`: espera a que no haya conexiones de red activas durante al menos 500 ms.
+
+  En una SPA: Ten cuidado con "networkidle". Si la app hace llamadas en segundo plano (analítica, websockets, polling), puede quedarse esperando hasta dar timeout. Además, cuando cambias de vista en una SPA sin recargar la página, "load" suele completarse al instante porque el documento no ha cambiado.
+- `wait_for_url()`: espera a que la URL de la página coincida con un valor exacto, un patrón (glob) o una expresión regular (re).
+  En una SPA: Es muy útil para confirmar que una transición de ruta (como pasar del carrito al pago) se ha completado después de hacer clic en un botón, ya que funciona aunque no haya una recarga completa del navegador.
+
+Resumen:
+  - Usa `wait_for_url()` para confirmar cambios de ruta o redirecciones (también en SPAs).
+  - Usa `wait_for_load_state()` principalmente para cargas iniciales o navegación tradicional, y prioriza esperar a elementos visibles o respuestas de API concretas (`expect_response`) antes que abusar de `"networkidle"`.
