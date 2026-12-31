@@ -71,6 +71,7 @@ ignore = [
     "BLE001", # catch-exception-or-base-exception
     "D203", # no-blank-after-docstring
     "D213", # multi-line-docstring-closing-quotes
+    "G004", # logging-f-string
     "ICN001", # unconventional-import-alias
     "PLR0904", # too-many-public-methods
     "RET503", # implicit-return

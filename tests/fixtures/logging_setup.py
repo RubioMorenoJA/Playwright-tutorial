@@ -113,12 +113,12 @@ def pytest_runtest_makereport(item: pytest.Item) -> Generator[None, object, None
     outcome = yield
     report = outcome.get_result()
 
-    if report.when == "call" and report.failed:
+    if report.when in {"setup", "call"} and report.failed:
         logger = logging.getLogger(LOGGER_NAME)
         logger.error(
             "FAILED %s -> %s", item.nodeid, report.longreprtext.splitlines()[-1] if report.longreprtext else "",
         )
-        page = item.funcargs.get("page")
+        page = item.funcargs.get("page") or getattr(item.instance, "page", None)
         if isinstance(page, Page):
             artifacts_dir = Path(__file__).resolve().parents[2] / "logs" / "failures"
             artifacts_dir.mkdir(parents=True, exist_ok=True)

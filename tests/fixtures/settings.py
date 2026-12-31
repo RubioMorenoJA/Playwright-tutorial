@@ -8,13 +8,13 @@ from typing import Any
 from tests.tools.exceptions import raise_runtime_error
 
 
-def _config_path() -> Path:
+def _config_path(filename: str) -> Path:
     """Creates and returns the path to config file."""
-    return Path(__file__).resolve().parents[1] / "config" / "config.json"
+    return Path(__file__).resolve().parents[1] / "config" / filename
 
 
-def load_config() -> dict[str, Any]:
-    config_file = _config_path()
+def load_config(config_filename: str) -> dict[str, Any]:
+    config_file = _config_path(config_filename)
     try:
         with config_file.open("r", encoding="utf-8") as config_json:
             data = load(config_json)
@@ -43,14 +43,15 @@ class Settings:
     credentials: Credentials
 
     @classmethod
-    def from_config(cls, user: str) -> "Settings":
+    def from_config(cls, user: str, config_file: str) -> "Settings":
         """Method to initialize settings.
 
         Args:
             user(str): user to get credentials.
+            config_file(str): configuration filename.
         Returns: Settings object.
         """
-        config = load_config()
+        config = load_config(config_filename=config_file)
         try:
             return cls(
                 user=user,

@@ -15,10 +15,11 @@ def test_settings() -> Callable[[str], Settings]:
 
     Args:
         user(str): the user to get credentials.
+        config_file(str): the configuration file to get credentials.
     Returns: Settings object.
     """
-    def _test_settings(user: str) -> Settings:
-        return Settings.from_config(user)
+    def _test_settings(user: str, config_file: str = "config.json") -> Settings:
+        return Settings.from_config(user, config_file)
     return _test_settings
 
 
